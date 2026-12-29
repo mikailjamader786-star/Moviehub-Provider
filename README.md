@@ -1,6 +1,6 @@
-# Moviehub Anime Providers
+# Moviehub Providers
 
-QuickJS anime provider repository for **Moviehub-Provider** with automated domain health checks and syncing via GitHub Actions.
+QuickJS provider repository for **Moviehub-Provider** with automated domain health checks and syncing via GitHub Actions.
 
 ## Repository Manifest
 
@@ -18,6 +18,7 @@ https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/r
 | **Anikoto** | `anikoto` | `1.0.3` | `anime` | `en` | [`providers/anikoto.js`](providers/anikoto.js) |
 | **RareAnimes** | `rareanimes` | `1.0.3` | `anime` | `multi` | [`providers/rareanimes.js`](providers/rareanimes.js) |
 | **AniDream** | `anidream` | `1.0.1` | `anime` | `en` | [`providers/anidream.js`](providers/anidream.js) |
+| **MovieBox** | `movieboxwatch` | `1.1.0` | `movie` | `multi` | [`providers/movieboxwatch.js`](providers/movieboxwatch.js) |
 
 ## Folder Structure
 
@@ -31,6 +32,7 @@ https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/r
 │   ├── anidream.js
 │   ├── anikoto.js
 │   ├── animesalt.js
+│   ├── movieboxwatch.js
 │   └── rareanimes.js
 ├── scripts/
 │   ├── check-urls.js
@@ -42,7 +44,7 @@ https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/r
 
 ## Automated Domain Sync
 
-- **`urls.json`**: Active base domains and fallback mirrors for the 4 anime providers.
+- **`urls.json`**: Active base domains and fallback mirrors for all 5 providers.
 - **`scripts/check-urls.js`**: Probes provider domains with a 7s timeout, follows safe redirects/fallbacks, updates `urls.json` in `--apply` mode, and runs `sync-domains.js`.
 - **`scripts/sync-domains.js`**: Updates `DEFAULT_BASE_URL` in each provider script, bumps patch versions in both the script and `repo.json`, and validates JavaScript syntax via `node --check`.
 - **`.github/workflows/check-urls.yml`**: Runs every 12 hours (or manually) to verify and auto-update working domains.

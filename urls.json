@@ -32,5 +32,13 @@
     "hostHint": "anidream",
     "autoUpdate": true,
     "fallbacks": []
+  },
+  "movieboxwatch": {
+    "name": "MovieBox",
+    "file": "providers/movieboxwatch.js",
+    "url": "https://officialmoviebox.com",
+    "hostHint": "moviebox",
+    "autoUpdate": true,
+    "fallbacks": []
   }
 }
