@@ -1,0 +1,48 @@
+{
+  "name": "Moviehub Anime Providers",
+  "version": "1.0.0",
+  "repository": "https://github.com/mikailjamader786-star/Moviehub-Provider",
+  "providers": [
+    {
+      "id": "animesalt",
+      "name": "AnimeSalt",
+      "version": "2.0.0",
+      "type": "anime",
+      "lang": "multi",
+      "nsfw": false,
+      "posterStyle": "portrait",
+      "iconUrl": "https://animesalt.in/media/favicon.png",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/animesalt.js"
+    },
+    {
+      "id": "anikoto",
+      "name": "Anikoto",
+      "version": "1.0.3",
+      "type": "anime",
+      "lang": "en",
+      "nsfw": false,
+      "posterStyle": "portrait",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/anikoto.js"
+    },
+    {
+      "id": "rareanimes",
+      "name": "RareAnimes",
+      "version": "1.0.3",
+      "type": "anime",
+      "lang": "multi",
+      "nsfw": false,
+      "posterStyle": "landscape",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/rareanimes.js"
+    },
+    {
+      "id": "anidream",
+      "name": "AniDream",
+      "version": "1.0.1",
+      "type": "anime",
+      "lang": "en",
+      "nsfw": false,
+      "posterStyle": "portrait",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/anidream.js"
+    }
+  ]
+}
