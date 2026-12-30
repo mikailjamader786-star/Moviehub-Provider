@@ -7,6 +7,22 @@
     "autoUpdate": true,
     "fallbacks": []
   },
+  "animesky": {
+    "name": "AnimeSky",
+    "file": "providers/animesky.js",
+    "url": "https://animesky.app",
+    "hostHint": "animesky",
+    "autoUpdate": true,
+    "fallbacks": []
+  },
+  "watchanimeworld": {
+    "name": "WatchAnimeWorld",
+    "file": "providers/watchanimeworld.js",
+    "url": "https://watchanimeworld.one",
+    "hostHint": "watchanimeworld",
+    "autoUpdate": true,
+    "fallbacks": []
+  },
   "anikoto": {
     "name": "Anikoto",
     "file": "providers/anikoto.js",
@@ -38,6 +54,48 @@
     "file": "providers/movieboxwatch.js",
     "url": "https://officialmoviebox.com",
     "hostHint": "moviebox",
+    "autoUpdate": true,
+    "fallbacks": []
+  },
+  "moviesdrive": {
+    "name": "MoviesDrive",
+    "file": "providers/moviesdrive.js",
+    "url": "https://new8.moviesdrive.cyou",
+    "hostHint": "moviesdrive",
+    "autoUpdate": true,
+    "fallbacks": [
+      "https://new7.moviesdrive.cyou"
+    ]
+  },
+  "4khdhub": {
+    "name": "4KHDHub",
+    "file": "providers/4khdhub.js",
+    "url": "https://4khdhub.lol",
+    "hostHint": "4khdhub",
+    "autoUpdate": true,
+    "fallbacks": []
+  },
+  "hdplay4u": {
+    "name": "HDPlay4u",
+    "file": "providers/hdplay4u.js",
+    "url": "https://hdplay4u.net",
+    "hostHint": "hdplay4u",
+    "autoUpdate": true,
+    "fallbacks": []
+  },
+  "hdhub4u": {
+    "name": "HDHub4u",
+    "file": "providers/hdhub4u.js",
+    "url": "https://new18.hdhub4u.cl",
+    "hostHint": "hdhub4u",
+    "autoUpdate": true,
+    "fallbacks": []
+  },
+  "pvrplay": {
+    "name": "PvrPlay",
+    "file": "providers/pvrplay.js",
+    "url": "https://ghar-baithe-free-movies-dekho-bina-rukawat-pvrplay-hd.pvrplay.fun",
+    "hostHint": "pvrplay",
     "autoUpdate": true,
     "fallbacks": []
   }

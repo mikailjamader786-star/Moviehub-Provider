@@ -1,6 +1,6 @@
 {
   "name": "Moviehub Providers",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "repository": "https://github.com/mikailjamader786-star/Moviehub-Provider",
   "providers": [
     {
@@ -13,6 +13,28 @@
       "posterStyle": "portrait",
       "iconUrl": "https://animesalt.in/media/favicon.png",
       "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/animesalt.js"
+    },
+    {
+      "id": "animesky",
+      "name": "AnimeSky",
+      "version": "1.0.0",
+      "type": "anime",
+      "lang": "multi",
+      "nsfw": false,
+      "posterStyle": "portrait",
+      "iconUrl": "https://animesky.app/wp-content/uploads/AnimeSkyIcon-193x202.png",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/animesky.js"
+    },
+    {
+      "id": "watchanimeworld",
+      "name": "WatchAnimeWorld",
+      "version": "1.0.0",
+      "type": "anime",
+      "lang": "multi",
+      "nsfw": false,
+      "posterStyle": "portrait",
+      "iconUrl": "https://www.google.com/s2/favicons?domain=watchanimeworld.one&sz=128",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/watchanimeworld.js"
     },
     {
       "id": "anikoto",
@@ -53,6 +75,56 @@
       "nsfw": false,
       "posterStyle": "portrait",
       "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/movieboxwatch.js"
+    },
+    {
+      "id": "moviesdrive",
+      "name": "MoviesDrive",
+      "version": "1.0.3",
+      "type": "movie",
+      "lang": "multi",
+      "nsfw": false,
+      "posterStyle": "portrait",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/moviesdrive.js"
+    },
+    {
+      "id": "4khdhub",
+      "name": "4KHDHub",
+      "version": "1.0.3",
+      "type": "movie",
+      "lang": "multi",
+      "nsfw": false,
+      "posterStyle": "portrait",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/4khdhub.js"
+    },
+    {
+      "id": "hdplay4u",
+      "name": "HDPlay4u",
+      "version": "1.0.2",
+      "type": "movie",
+      "lang": "multi",
+      "nsfw": false,
+      "posterStyle": "portrait",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/hdplay4u.js"
+    },
+    {
+      "id": "hdhub4u",
+      "name": "HDHub4u",
+      "version": "2.2.0",
+      "type": "movie",
+      "lang": "multi",
+      "nsfw": false,
+      "posterStyle": "portrait",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/hdhub4u.js"
+    },
+    {
+      "id": "pvrplay",
+      "name": "PvrPlay",
+      "version": "1.0.0",
+      "type": "movie",
+      "lang": "multi",
+      "nsfw": false,
+      "posterStyle": "portrait",
+      "url": "https://raw.githubusercontent.com/mikailjamader786-star/Moviehub-Provider/main/providers/pvrplay.js"
     }
   ]
 }
