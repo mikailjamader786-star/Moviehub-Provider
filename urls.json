@@ -86,7 +86,7 @@
   "hdhub4u": {
     "name": "HDHub4u",
     "file": "providers/hdhub4u.js",
-    "url": "https://new18.hdhub4u.cl",
+    "url": "https://new19.hdhub4u.cl",
     "hostHint": "hdhub4u",
     "autoUpdate": true,
     "fallbacks": []

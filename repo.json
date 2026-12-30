@@ -1,6 +1,6 @@
 {
   "name": "Moviehub Providers",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "repository": "https://github.com/mikailjamader786-star/Moviehub-Provider",
   "providers": [
     {
@@ -109,7 +109,7 @@
     {
       "id": "hdhub4u",
       "name": "HDHub4u",
-      "version": "2.2.0",
+      "version": "2.2.1",
       "type": "movie",
       "lang": "multi",
       "nsfw": false,

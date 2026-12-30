@@ -1,4 +1,4 @@
-const DEFAULT_BASE_URL = "https://new18.hdhub4u.cl";
+const DEFAULT_BASE_URL = "https://new19.hdhub4u.cl";
 const DOMAIN_ENDPOINTS = [
   "https://h4.suncdn.org/host/",
   "https://cdn.hub4u.cloud/host/",
@@ -926,7 +926,7 @@ const provider = {
   meta: {
     id: "hdhub4u",
     name: "HDHub4u",
-    version: "2.2.0",
+    version: "2.2.1",
     baseUrl: DEFAULT_BASE_URL
   },
 
