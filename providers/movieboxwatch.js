@@ -62,36 +62,6 @@ function extractDetailPath(url) {
   return m ? m[1] : "";
 }
 
-const FETCH_TIMEOUT_MS = 7000;
-
-function withTimeout(promise, ms) {
-  if (typeof setTimeout !== "function") {
-    return promise;
-  }
-  return new Promise(function (resolve, reject) {
-    let settled = false;
-    const timer = setTimeout(function () {
-      if (settled) return;
-      settled = true;
-      reject(new Error("Request timeout after " + ms + "ms"));
-    }, ms);
-    Promise.resolve(promise).then(
-      function (val) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        resolve(val);
-      },
-      function (err) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        reject(err);
-      }
-    );
-  });
-}
-
 async function fetchHttp(url, referer, extraHeaders) {
   const headers = {
     "User-Agent": DEFAULT_UA,
@@ -106,8 +76,8 @@ async function fetchHttp(url, referer, extraHeaders) {
       }
     }
   }
+  const raw = await host.httpGet(url, JSON.stringify(headers));
   try {
-    const raw = await withTimeout(host.httpGet(url, JSON.stringify(headers)), FETCH_TIMEOUT_MS);
     return JSON.parse(raw);
   } catch (e) {
     return { status: 0, ok: false, url: url, body: "" };
@@ -175,7 +145,7 @@ async function postJsonIfSupported(url, payload, referer, extraHeaders) {
     }
   }
   try {
-    const raw = await withTimeout(host.httpPost(url, JSON.stringify(payload), JSON.stringify(headers)), FETCH_TIMEOUT_MS);
+    const raw = await host.httpPost(url, JSON.stringify(payload), JSON.stringify(headers));
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.body) return null;
     const json = JSON.parse(parsed.body);
@@ -751,19 +721,11 @@ async function mbNegotiatePlaySession(baseUrl, headers) {
     Accept: "application/json",
     "Content-Type": "application/json"
   });
-  let raw;
-  try {
-    raw = await withTimeout(
-      host.httpPost(
-        stripTrailingSlash(baseUrl) + MB_SESSION_PATH,
-        JSON.stringify({ v: MB_PLAY_V2_VERSION, client_public_key: clientPubB64u }),
-        JSON.stringify(reqHeaders)
-      ),
-      FETCH_TIMEOUT_MS
-    );
-  } catch (e) {
-    return null;
-  }
+  const raw = await host.httpPost(
+    stripTrailingSlash(baseUrl) + MB_SESSION_PATH,
+    JSON.stringify({ v: MB_PLAY_V2_VERSION, client_public_key: clientPubB64u }),
+    JSON.stringify(reqHeaders)
+  );
   if (!raw) return null;
   let resp;
   try { resp = JSON.parse(raw); } catch (e) { return null; }
@@ -847,12 +809,7 @@ async function mbFetchPlayV2(baseUrl, paramObj, refererUrl) {
       "X-Play-Signature": signature
     });
 
-    let raw;
-    try {
-      raw = await withTimeout(host.httpGet(playUrl, JSON.stringify(reqHeaders)), FETCH_TIMEOUT_MS);
-    } catch (e) {
-      return null;
-    }
+    const raw = await host.httpGet(playUrl, JSON.stringify(reqHeaders));
     if (!raw) return null;
     let resp;
     try { resp = JSON.parse(raw); } catch (e) { return null; }
@@ -1006,7 +963,7 @@ const provider = {
     if (!q) return { items: [] };
     const p = Math.max(1, Number(page) || 1);
 
-    // 1. Native full search with guest JWT token (requires host.httpPost + response headers)
+    // 1. Native full search with guest JWT token (GalxPlay v2.1.0+ host.httpPost + response headers)
     if (typeof host.httpPost === "function") {
       for (let attempt = 0; attempt < 2; attempt++) {
         const token = await ensureGuestToken(baseUrl, attempt === 1);
@@ -1040,7 +997,7 @@ const provider = {
       }
     }
 
-    // 2. GET-only fallback (scans home, trending & channel catalogs)
+    // 2. GET-only fallback for GalxPlay v2.0.0 (scans home, trending & channel catalogs)
     if (p > 1) return { items: [] };
     const hostName = getHostName(baseUrl);
     const [homeData, trendData, movData, tvData] = await Promise.all([
@@ -1084,8 +1041,10 @@ const provider = {
       }
       if (!ok) continue;
       const mapped = mapSubjectItem(subj, baseUrl);
-      if (!mapped) continue;
-      if (!seen[mapped.url]) {
+    if (!mapped) {
+      throw new Error("Could not parse MovieBox details for " + detailPath);
+    }
+      if (mapped && !seen[mapped.url]) {
         seen[mapped.url] = true;
         matched.push(mapped);
       }

@@ -1,12 +1,11 @@
 /**
- * Moviehub Anime Provider: AnimeSalt (Hindi / Tamil / Telugu / Malayalam / English / Japanese)
+ * GalxPlay Anime Provider: AnimeSalt (Hindi / Tamil / Telugu / Malayalam / English / Japanese)
  * Site: https://animesalt.pw (Torofilm HTML + Season AJAX)
  * Streams: Ravok Multi-Audio HLS (#EXTM3U)
  */
 
 const DEFAULT_BASE_URL = "https://animesalt.pw";
 const DEFAULT_ICON_URL = "https://animesalt.pw/wp-content/uploads/cropped-AnimeSalticon.png";
-const FETCH_TIMEOUT_MS = 7000;
 const DEFAULT_UA =
   "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
 
@@ -22,34 +21,6 @@ function getBaseUrl() {
     }
   } catch (e) {}
   return DEFAULT_BASE_URL;
-}
-
-function withTimeout(promise, ms) {
-  if (typeof setTimeout !== "function") {
-    return promise;
-  }
-  return new Promise(function (resolve, reject) {
-    let settled = false;
-    const timer = setTimeout(function () {
-      if (settled) return;
-      settled = true;
-      reject(new Error("Request timeout after " + ms + "ms"));
-    }, ms);
-    Promise.resolve(promise).then(
-      function (val) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        resolve(val);
-      },
-      function (err) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        reject(err);
-      }
-    );
-  });
 }
 
 function parseOrigin(url) {
@@ -79,18 +50,14 @@ async function httpGet(url, extraHeaders) {
     const ks = Object.keys(extraHeaders);
     for (let i = 0; i < ks.length; i++) headers[ks[i]] = extraHeaders[ks[i]];
   }
-  try {
-    const raw = await withTimeout(host.httpGet(url, JSON.stringify(headers)), FETCH_TIMEOUT_MS);
-    const res = parseHostResponse(raw, url);
-    return {
-      status: Number(res && res.status) || 0,
-      ok: Boolean(res && res.ok),
-      url: (res && res.url) || url,
-      body: res && res.body ? String(res.body) : ""
-    };
-  } catch (e) {
-    return { status: 0, ok: false, url: url, body: "" };
-  }
+  const raw = await host.httpGet(url, JSON.stringify(headers));
+  const res = parseHostResponse(raw, url);
+  return {
+    status: Number(res && res.status) || 0,
+    ok: Boolean(res && res.ok),
+    url: (res && res.url) || url,
+    body: res && res.body ? String(res.body) : ""
+  };
 }
 
 async function httpPost(url, body, extraHeaders) {
@@ -102,18 +69,14 @@ async function httpPost(url, body, extraHeaders) {
     const ks = Object.keys(extraHeaders);
     for (let i = 0; i < ks.length; i++) headers[ks[i]] = extraHeaders[ks[i]];
   }
-  try {
-    const raw = await withTimeout(host.httpPost(url, String(body || ""), JSON.stringify(headers)), FETCH_TIMEOUT_MS);
-    const res = parseHostResponse(raw, url);
-    return {
-      status: Number(res && res.status) || 0,
-      ok: Boolean(res && res.ok),
-      url: (res && res.url) || url,
-      body: res && res.body ? String(res.body) : ""
-    };
-  } catch (e) {
-    return { status: 0, ok: false, url: url, body: "" };
-  }
+  const raw = await host.httpPost(url, String(body || ""), JSON.stringify(headers));
+  const res = parseHostResponse(raw, url);
+  return {
+    status: Number(res && res.status) || 0,
+    ok: Boolean(res && res.ok),
+    url: (res && res.url) || url,
+    body: res && res.body ? String(res.body) : ""
+  };
 }
 
 function decodeHtml(str) {

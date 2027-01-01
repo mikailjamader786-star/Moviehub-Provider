@@ -295,36 +295,6 @@ function resolveBaseUrlFromMeta(defaultUrl) {
   return stripTrailingSlash(defaultUrl);
 }
 
-const FETCH_TIMEOUT_MS = 7000;
-
-function withTimeout(promise, ms) {
-  if (typeof setTimeout !== "function") {
-    return promise;
-  }
-  return new Promise(function (resolve, reject) {
-    let settled = false;
-    const timer = setTimeout(function () {
-      if (settled) return;
-      settled = true;
-      reject(new Error("Request timeout after " + ms + "ms"));
-    }, ms);
-    Promise.resolve(promise).then(
-      function (val) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        resolve(val);
-      },
-      function (err) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        reject(err);
-      }
-    );
-  });
-}
-
 async function fetchHttp(url, referer, extraHeaders) {
   const headers = {
     "User-Agent": DEFAULT_UA,
@@ -339,13 +309,9 @@ async function fetchHttp(url, referer, extraHeaders) {
       }
     }
   }
-  try {
-    const raw = await withTimeout(host.httpGet(url, JSON.stringify(headers)), FETCH_TIMEOUT_MS);
-    const parsed = parseJsonSafe(raw);
-    return parsed || { status: 0, ok: false, url: url, body: "", headers: {} };
-  } catch (e) {
-    return { status: 0, ok: false, url: url, body: "", headers: {} };
-  }
+  const raw = await host.httpGet(url, JSON.stringify(headers));
+  const parsed = parseJsonSafe(raw);
+  return parsed || { status: 0, ok: false, url: url, body: "", headers: {} };
 }
 
 async function postHttp(url, body, referer, extraHeaders) {
@@ -365,13 +331,9 @@ async function postHttp(url, body, referer, extraHeaders) {
       }
     }
   }
-  try {
-    const raw = await withTimeout(host.httpPost(url, body == null ? "" : String(body), JSON.stringify(headers)), FETCH_TIMEOUT_MS);
-    const parsed = parseJsonSafe(raw);
-    return parsed || { status: 0, ok: false, url: url, body: "", headers: {} };
-  } catch (e) {
-    return { status: 0, ok: false, url: url, body: "", headers: {} };
-  }
+  const raw = await host.httpPost(url, body == null ? "" : String(body), JSON.stringify(headers));
+  const parsed = parseJsonSafe(raw);
+  return parsed || { status: 0, ok: false, url: url, body: "", headers: {} };
 }
 
 const DEFAULT_BASE_URL = "https://anikototv.bz";
@@ -694,9 +656,8 @@ async function fetchAnikotoSeasonData(watchUrlRaw, baseUrl, seasonNum) {
   };
 }
 
-function parseHlsSubStreams(m3u8Text, masterUrl, labelPrefix, headers, langs, seenUrls, subtitles) {
+function parseHlsSubStreams(m3u8Text, masterUrl, labelPrefix, headers, langs, seenUrls) {
   const out = [];
-  const subs = Array.isArray(subtitles) ? subtitles : [];
   const lines = String(m3u8Text || "").split(/\r?\n/);
   const basePrefix = masterUrl.slice(0, masterUrl.lastIndexOf("/") + 1);
   for (let i = 0; i < lines.length; i++) {
@@ -715,7 +676,7 @@ function parseHlsSubStreams(m3u8Text, masterUrl, labelPrefix, headers, langs, se
         isHls: true,
         headers: headers,
         audioLanguages: langs,
-        subtitles: subs
+        subtitles: []
       });
     }
   }
@@ -1128,19 +1089,15 @@ const provider = {
           });
 
           let masterUrl = "";
-          let extractedSubs = [];
-          let attempts = 0;
-          const MAX_ATTEMPTS = 8;
-          for (let ii = 0; ii < idCandidates.length && !masterUrl && attempts < MAX_ATTEMPTS; ii++) {
-            for (let ti = 0; ti < typeCandidates.length && !masterUrl && attempts < MAX_ATTEMPTS; ti++) {
-              for (let si = 0; si < sCandidates.length && !masterUrl && attempts < MAX_ATTEMPTS; si++) {
+          for (let ii = 0; ii < idCandidates.length && !masterUrl; ii++) {
+            for (let ti = 0; ti < typeCandidates.length && !masterUrl; ti++) {
+              for (let si = 0; si < sCandidates.length && !masterUrl; si++) {
                 const sQ = sCandidates[si] ? "&s=" + encodeURIComponent(sCandidates[si]) : "";
                 const endpoints = [
                   embedOrigin + "/stream/getSources?id=" + idCandidates[ii] + "&type=" + typeCandidates[ti] + sQ,
                   embedOrigin + "/stream/getSourcesNew?id=" + idCandidates[ii] + "&type=" + typeCandidates[ti] + sQ
                 ];
-                for (let ei = 0; ei < endpoints.length && !masterUrl && attempts < MAX_ATTEMPTS; ei++) {
-                  attempts++;
+                for (let ei = 0; ei < endpoints.length && !masterUrl; ei++) {
                   const srcRes = await fetchHttp(endpoints[ei], iframeUrl, {
                     "X-Requested-With": "XMLHttpRequest",
                     Origin: embedOrigin
@@ -1149,13 +1106,9 @@ const provider = {
                   if (!data) continue;
 
                   let candidate = "";
-                  let tracksSource = Array.isArray(data.tracks) ? data.tracks : [];
                   if (typeof data.enc === "string" && data.enc) {
                     const dec = decryptMegaPlay(data.enc);
                     const decJson = parseJsonSafe(dec);
-                    if (decJson && Array.isArray(decJson.tracks) && decJson.tracks.length) {
-                      tracksSource = decJson.tracks;
-                    }
                     if (typeof decJson === "string" && /^https?:\/\//i.test(decJson)) candidate = decJson;
                     else if (decJson && typeof decJson.file === "string") candidate = decJson.file;
                     else if (decJson && typeof decJson.sources === "string") candidate = decJson.sources;
@@ -1175,21 +1128,6 @@ const provider = {
                   }
                   if (candidate && /^https?:\/\//i.test(candidate)) {
                     masterUrl = candidate;
-                    for (let tri = 0; tri < tracksSource.length; tri++) {
-                      const t = tracksSource[tri];
-                      if (!t || !t.file) continue;
-                      const kind = String(t.kind || "").toLowerCase();
-                      if (kind === "thumbnails") continue;
-                      if (kind === "captions" || kind === "subtitles" || /\.(?:vtt|srt|ass)(\?|$)/i.test(t.file)) {
-                        const lbl = String(t.label || "English").trim();
-                        extractedSubs.push({
-                          url: String(t.file).trim(),
-                          label: lbl,
-                          language: lbl,
-                          lang: lbl.toLowerCase().slice(0, 2) || "en"
-                        });
-                      }
-                    }
                   }
                 }
               }
@@ -1208,12 +1146,12 @@ const provider = {
               isHls: masterUrl.indexOf(".m3u8") !== -1 || masterUrl.indexOf(".mp4") === -1,
               headers: streamHeaders,
               audioLanguages: langs,
-              subtitles: extractedSubs,
+              subtitles: [],
               skipTimings: skipTimings
             });
             const m3u8Res = await fetchHttp(masterUrl, embedOrigin + "/", { Origin: embedOrigin });
             if (m3u8Res && m3u8Res.ok && m3u8Res.body && m3u8Res.body.indexOf("#EXT-X-STREAM-INF") !== -1) {
-              const vars = parseHlsSubStreams(m3u8Res.body, masterUrl, labelPrefix, streamHeaders, langs, seenUrls, extractedSubs);
+              const vars = parseHlsSubStreams(m3u8Res.body, masterUrl, labelPrefix, streamHeaders, langs, seenUrls);
               for (let vi = 0; vi < vars.length; vi++) streams.push(vars[vi]);
             }
           }

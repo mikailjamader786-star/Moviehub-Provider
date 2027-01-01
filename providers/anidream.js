@@ -316,36 +316,6 @@ function decodeSeroval(payload) {
   return deserialize(root);
 }
 
-const FETCH_TIMEOUT_MS = 7000;
-
-function withTimeout(promise, ms) {
-  if (typeof setTimeout !== "function") {
-    return promise;
-  }
-  return new Promise(function (resolve, reject) {
-    let settled = false;
-    const timer = setTimeout(function () {
-      if (settled) return;
-      settled = true;
-      reject(new Error("Request timeout after " + ms + "ms"));
-    }, ms);
-    Promise.resolve(promise).then(
-      function (val) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        resolve(val);
-      },
-      function (err) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        reject(err);
-      }
-    );
-  });
-}
-
 async function fetchHttp(url, referer, extraHeaders) {
   const headers = {
     "User-Agent": DEFAULT_UA,
@@ -360,12 +330,8 @@ async function fetchHttp(url, referer, extraHeaders) {
       }
     }
   }
-  try {
-    const raw = await withTimeout(host.httpGet(url, JSON.stringify(headers)), FETCH_TIMEOUT_MS);
-    return parseJsonSafe(raw) || { status: 0, ok: false, url: url, body: "", headers: {} };
-  } catch (e) {
-    return { status: 0, ok: false, url: url, body: "", headers: {} };
-  }
+  const raw = await host.httpGet(url, JSON.stringify(headers));
+  return parseJsonSafe(raw) || { status: 0, ok: false, url: url, body: "", headers: {} };
 }
 
 async function callServerFn(fnHash, data, baseUrl, referer) {
@@ -548,10 +514,7 @@ async function resolveFlixCloud(fileCode, audioLabel) {
     url: finalMkv,
     quality: parts.join(" · "),
     isHls: false,
-    headers: {
-      "User-Agent": DEFAULT_UA,
-      Referer: FLIXCLOUD_BASE + "/"
-    },
+    headers: { "User-Agent": DEFAULT_UA },
     audioLanguages: audioLabel ? [audioLabel] : ["Japanese", "English"],
     subtitles: []
   }];
@@ -888,22 +851,6 @@ const provider = {
           skipTimings.push({ title: lbl, fromSec: f, toSec: t });
         }
       }
-      const subtitles = [];
-      const rawTracks = Array.isArray(d.subtitles) ? d.subtitles : (Array.isArray(d.tracks) ? d.tracks : []);
-      for (let ti = 0; ti < rawTracks.length; ti++) {
-        const t = rawTracks[ti];
-        const tUrl = t && (t.url || t.file || t.src);
-        if (!tUrl) continue;
-        const kind = String((t && t.kind) || "").toLowerCase();
-        if (kind === "thumbnails") continue;
-        const lbl = String((t && (t.label || t.language || t.lang)) || "English").trim();
-        subtitles.push({
-          url: String(tUrl).trim(),
-          label: lbl,
-          language: lbl,
-          lang: String((t && t.lang) || lbl.toLowerCase().slice(0, 2) || "en").toLowerCase()
-        });
-      }
       const sUrl = typeof d.streamUrl === "string" ? d.streamUrl.trim() : "";
       if (sUrl && !seenUrls[sUrl]) {
         seenUrls[sUrl] = true;
@@ -913,7 +860,7 @@ const provider = {
           isHls: true,
           headers: hlsHeaders,
           audioLanguages: langs,
-          subtitles: subtitles,
+          subtitles: [],
           skipTimings: skipTimings
         });
       }

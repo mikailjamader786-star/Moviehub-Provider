@@ -273,36 +273,6 @@ function dedupeAnimeSeriesCards(items) {
   return out;
 }
 
-const FETCH_TIMEOUT_MS = 7000;
-
-function withTimeout(promise, ms) {
-  if (typeof setTimeout !== "function") {
-    return promise;
-  }
-  return new Promise(function (resolve, reject) {
-    let settled = false;
-    const timer = setTimeout(function () {
-      if (settled) return;
-      settled = true;
-      reject(new Error("Request timeout after " + ms + "ms"));
-    }, ms);
-    Promise.resolve(promise).then(
-      function (val) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        resolve(val);
-      },
-      function (err) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        reject(err);
-      }
-    );
-  });
-}
-
 async function fetchHttp(url, referer, extraHeaders) {
   const headers = {
     "User-Agent": DEFAULT_UA,
@@ -318,12 +288,8 @@ async function fetchHttp(url, referer, extraHeaders) {
       }
     }
   }
-  try {
-    const raw = await withTimeout(host.httpGet(url, JSON.stringify(headers)), FETCH_TIMEOUT_MS);
-    return parseJsonSafe(raw) || { status: 0, ok: false, url: url, body: "", headers: {} };
-  } catch (e) {
-    return { status: 0, ok: false, url: url, body: "", headers: {} };
-  }
+  const raw = await host.httpGet(url, JSON.stringify(headers));
+  return parseJsonSafe(raw) || { status: 0, ok: false, url: url, body: "", headers: {} };
 }
 
 function parseRareCards(html, baseUrl) {
@@ -690,7 +656,6 @@ async function resolveRazorShellEmbed(embedUrl, referer, langName, qualityHint) 
   };
 
   let maxH = 0;
-  const subtitles = [];
   try {
     const pl = await fetchHttp(m3u8Url, embedOrigin + "/");
     if (pl && pl.status >= 400) return [];
@@ -700,23 +665,6 @@ async function resolveRazorShellEmbed(embedUrl, referer, langName, qualityHint) 
       while ((rm = rre.exec(pl.body)) !== null) {
         const h = parseInt(rm[1], 10) || 0;
         if (h > maxH) maxH = h;
-      }
-      const sre = /#EXT-X-MEDIA:[^\n]*TYPE=SUBTITLES[^\n]*/gi;
-      let sm;
-      while ((sm = sre.exec(pl.body)) !== null) {
-        const line = sm[0];
-        const um = line.match(/URI="([^"]+)"/i);
-        if (!um || !um[1]) continue;
-        const nm = line.match(/NAME="([^"]+)"/i);
-        const lm = line.match(/LANGUAGE="([^"]+)"/i);
-        const lbl = ((nm && nm[1]) || (lm && lm[1]) || "English").trim();
-        const subUrl = resolveAbsUrl(m3u8Url.slice(0, m3u8Url.lastIndexOf("/") + 1), um[1]);
-        subtitles.push({
-          url: subUrl,
-          label: lbl,
-          language: lbl,
-          lang: ((lm && lm[1]) || lbl.toLowerCase().slice(0, 2) || "en").toLowerCase()
-        });
       }
     }
   } catch (e) {}
@@ -735,7 +683,7 @@ async function resolveRazorShellEmbed(embedUrl, referer, langName, qualityHint) 
     isHls: true,
     headers: playHeaders,
     audioLanguages: [langTag],
-    subtitles: subtitles
+    subtitles: []
   }];
 }
 
@@ -878,10 +826,7 @@ async function resolveHubCloud(hcUrl, referer, langName, qualityHint) {
       url: candUrl,
       quality: labelParts.join(" · ") + " · " + serverTag,
       isHls: isHls,
-      headers: {
-        "User-Agent": DEFAULT_UA,
-        Referer: isPixel ? (getOrigin(candUrl) + "/") : final2
-      },
+      headers: isPixel ? { "User-Agent": DEFAULT_UA } : { "User-Agent": DEFAULT_UA, Referer: final2 },
       audioLanguages: langName ? [langName] : ["Hindi"],
       subtitles: []
     });

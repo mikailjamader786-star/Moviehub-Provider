@@ -60,36 +60,6 @@ function tmdbImg(path, size) {
   return "";
 }
 
-const FETCH_TIMEOUT_MS = 7000;
-
-function withTimeout(promise, ms) {
-  if (typeof setTimeout !== "function") {
-    return promise;
-  }
-  return new Promise(function (resolve, reject) {
-    let settled = false;
-    const timer = setTimeout(function () {
-      if (settled) return;
-      settled = true;
-      reject(new Error("Request timeout after " + ms + "ms"));
-    }, ms);
-    Promise.resolve(promise).then(
-      function (val) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        resolve(val);
-      },
-      function (err) {
-        if (settled) return;
-        settled = true;
-        if (typeof clearTimeout === "function") clearTimeout(timer);
-        reject(err);
-      }
-    );
-  });
-}
-
 async function fetchHttp(url, referer, extraHeaders) {
   const headers = {
     "User-Agent": DEFAULT_UA,
@@ -103,8 +73,8 @@ async function fetchHttp(url, referer, extraHeaders) {
       }
     }
   }
+  const raw = await host.httpGet(url, JSON.stringify(headers));
   try {
-    const raw = await withTimeout(host.httpGet(url, JSON.stringify(headers)), FETCH_TIMEOUT_MS);
     return JSON.parse(raw);
   } catch (e) {
     return { status: 0, ok: false, url: url, body: "" };
