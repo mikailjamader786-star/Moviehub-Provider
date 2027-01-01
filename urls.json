@@ -2,7 +2,7 @@
   "animesalt": {
     "name": "AnimeSalt",
     "file": "providers/animesalt.js",
-    "url": "https://animesalt.in",
+    "url": "https://animesalt.pw",
     "hostHint": "animesalt",
     "autoUpdate": true,
     "fallbacks": []
@@ -66,14 +66,6 @@
     "fallbacks": [
       "https://new7.moviesdrive.cyou"
     ]
-  },
-  "4khdhub": {
-    "name": "4KHDHub",
-    "file": "providers/4khdhub.js",
-    "url": "https://4khdhub.lol",
-    "hostHint": "4khdhub",
-    "autoUpdate": true,
-    "fallbacks": []
   },
   "hdplay4u": {
     "name": "HDPlay4u",

@@ -2,7 +2,8 @@ name: Check & Auto-Update Provider Domains
 
 on:
   schedule:
-    - cron: "0 */12 * * *"
+    # Off-peak IST schedule: 8:03 AM & 8:03 PM IST
+    - cron: "33 2,14 * * *"
   workflow_dispatch:
     inputs:
       auto_apply:
